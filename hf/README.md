@@ -70,7 +70,9 @@ backbone is the frozen GR00T N1.7 one.
 
 **The "usable form"** is `checkpoint-47000` with its action head replaced by `arm_H`, run with
 inference-time forward-kinematics guidance toward a planned path (`--guide fk --fk-eta 0.3`). The goal can
-be the true object position or a point picked by a VLM in the same rendered image.
+be the true object position or a point picked by a VLM in the same rendered image. The VLM decides what to reach,
+the planner decides where the hand goes, and the model produces the body motion around it; changing the goal needs
+no retraining.
 
 ## Inputs and outputs
 
@@ -119,8 +121,9 @@ and its generated walking retargets to a Unitree G1 through the CBD adapter. Ful
 
 - **Kinematic only.** No physics, contacts, torques or real-robot tests.
 - **No fingers.** "Held" means the hand came within reach and the object was attached to it; CBD has no finger bones yet.
-- **Precise reaching relies on inference-time guidance.** Without it, the model learns the direction toward the
-  object, but reaches it about half as often.
+- **Precise reaching comes from the combination with inference-time guidance.** Without guidance, the model still
+  turns the hand toward the object, but reaches it about half as often (0.51 vs 0.93). Closing that gap, by better
+  training or better guidance, is [issue #1](https://github.com/Koichi3333/vla-maker-from-cbd/issues/1).
 - **Does not beat a "hold the pose" baseline on open-loop video prediction** (5.53° vs 5.05°).
 - Objects appear only as simple proxy shapes; the model never saw real images.
 - Torso pose of the video-derived clips comes from an SMPL fit, which is not ground-truth-verified.

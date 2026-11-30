@@ -55,7 +55,7 @@ Each one can be taken on by itself. Comment on (or open) an issue to claim one; 
 
 | | Problem | Why it matters | Needs a GPU? |
 | --- | --- | --- | --- |
-| 🔴 | [#1](https://github.com/Koichi3333/vla-maker-from-cbd/issues/1) **Make the VLA reach objects on its own.** Today the hand reaches the object precisely because an outside planner shows it the way while the model runs (inference-time guidance). Without that, the model still turns the hand toward the object, but the hand reaches it only about half as often (0.93 → 0.51) | It becomes a real VLA that works without outside help | Yes (A100, ~30 CU per try) |
+| 🔴 | [#1](https://github.com/Koichi3333/vla-maker-from-cbd/issues/1) **Close the gap between guided and unguided reaching.** With an outside planner showing the hand the way while the model runs (inference-time guidance), the hand reaches the object 0.93 of the time. The model alone still turns the hand toward the object, but reaches it only about half as often (0.51). Better training, better guidance, or both are welcome | Better guidance makes the usable form more reliable now; a model that needs less help works with simpler planners | Training: yes (A100, ~30 CU per try). Guidance: one evaluation ~1.4 CU |
 | 🔴 | [#2](https://github.com/Koichi3333/vla-maker-from-cbd/issues/2) **Record scenes with objects and contribute them as CBD.** Film seated or standing object handling from a fixed camera and convert it with the CBD video generator | Data is what is missing most, and only data you own leads to a model that can be used commercially | No |
 | 🟠 | [#3](https://github.com/Koichi3333/vla-maker-from-cbd/issues/3) **Beat "just hold the current pose" at predicting video motion (H-3).** When asked to continue clips made from video, the best error so far is 5.53°, still worse than the 5.05° of simply holding the current pose | It is the test that cannot be gamed: does the model actually predict human motion? | Yes (~1 CU) |
 | 🟠 | [#4](https://github.com/Koichi3333/vla-maker-from-cbd/issues/4) **Run on GPUs other than Colab.** Port `colab/vm_*.sh` to a local GPU, RunPod, Lambda or Modal | Today every run needs a browser click to connect Google Drive | Your own |
@@ -91,10 +91,12 @@ New to the project? Run the [CPU smoke test](#1-cpu-smoke-test-no-gpu-no-weights
 - **The VLM picks the object; the VLA moves the body.** A VLM (a language model that can read images; here Gemini Robotics-ER)
   points at the requested object in the frame. That point becomes a 3D goal, a planner draws a path for the hand, and while the
   VLA generates motion, the arm is pulled toward that path (inference-time guidance).
+  The VLM decides what to reach, the planner decides where the hand goes, and the VLA produces the body motion around it.
+  Changing the goal needs no retraining. This combination is what this repository calls the "usable form".
 
 ## What works today
 
-**In short: with guidance, the hand reaches the object about 9 times in 10, wherever the object is placed. Without guidance (the model alone), the hand turns toward the object but reaches it only about half the time.**
+**In short: combined with guidance, the hand reaches the object about 9 times in 10, wherever the object is placed, even when the goal is the point a VLM picked. Without guidance (the model alone), the hand turns toward the object but reaches it only about half the time; today, guidance is what turns that sense of direction into reaching the object.**
 
 We took 7 scenes not used in training, placed the object in 3 positions (original / shifted 25 cm / mirrored to the other side),
 and ran each 4 times. Measured in a kinematic MuJoCo simulation.
